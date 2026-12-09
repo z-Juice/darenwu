@@ -157,16 +157,17 @@
       min-width: 0;
     }
 
-    .serial-tag {
+    .figure-select {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--bronze);
       background: var(--bronze-soft);
-      border: 1px solid rgba(156, 90, 43, 0.22);
-      padding: 2px 7px;
-      border-radius: 6px;
-      white-space: nowrap;
+      border: 1px solid rgba(156, 90, 43, 0.28);
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      outline: none;
     }
 
     .era-mini {
@@ -318,7 +319,7 @@
       width: 100%;
       display: block;
       object-fit: cover;
-      max-height: 360px;
+      max-height: 380px;
     }
 
     .visual-badge {
@@ -442,6 +443,48 @@
       color: var(--ink-secondary);
     }
 
+    /* Mechanism Grid (Geography / Institutional Drivers) */
+    .mech-grid {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mech-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: var(--surface-warm);
+      display: flex;
+      gap: 13px;
+      align-items: flex-start;
+    }
+
+    .mech-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--lapis-soft);
+      border: 1px solid rgba(30, 58, 95, 0.16);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .mech-title {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .mech-body {
+      font-size: 13.8px;
+      color: var(--ink-secondary);
+    }
+
     /* Artifact Decoder */
     .hotspot-tabs {
       display: flex;
@@ -529,6 +572,7 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--bronze);
+      white-space: nowrap;
     }
 
     .bar-track {
@@ -929,6 +973,17 @@
       margin-bottom: 12px;
     }
 
+    .archived-pill {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--bronze);
+      background: var(--bronze-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
     .empty-state {
       text-align: center;
       padding: 40px 20px;
@@ -987,8 +1042,8 @@
     <section id="view-exhibit">
       <div class="exhibit-bar">
         <div class="figure-pill">
-          <span class="serial-tag" id="exhibit-serial">No. 001</span>
-          <span class="era-mini" id="exhibit-era">约公元前 3400 – 3000 年</span>
+          <select id="figure-select" class="figure-select" aria-label="切换人物"></select>
+          <span class="era-mini" id="exhibit-era"></span>
         </div>
         <div class="mode-switch" role="group" aria-label="阅读模式">
           <button class="mode-btn active" data-mode="card">翻卡</button>
@@ -1001,7 +1056,7 @@
 
       <div id="deck-footer" class="deck-footer">
         <button class="deck-btn" id="btn-prev">← 上一屏</button>
-        <div class="deck-counter" id="deck-counter">1 / 6</div>
+        <div class="deck-counter" id="deck-counter">1 / 7</div>
         <button class="deck-btn primary" id="btn-next">下一屏 →</button>
       </div>
     </section>
@@ -1019,7 +1074,7 @@
     <section id="view-notes" class="hidden">
       <div class="timeline-header">
         <h2>我的史官批注本</h2>
-        <p>每一期留下的思考、质疑与鉴戒，都会沉淀在这里（保存在当前设备浏览器中）。</p>
+        <p>已打卡归档的批注会永久刻录在站点档案中；未归档草稿保存在当前设备。</p>
       </div>
       <div id="notes-list"></div>
     </section>
@@ -1038,9 +1093,9 @@
       let state = {
         view: 'exhibit',
         mode: 'card',
-        figureIndex: 0,
+        figureIndex: DATA.figures.length - 1, // Default to latest unlocked figure
         panelIndex: 0,
-        activeHotspot: 'h1',
+        activeHotspotByFig: {},
         playingAudioSrc: null
       };
 
@@ -1051,6 +1106,7 @@
       const counterEl = document.getElementById('deck-counter');
       const btnPrev = document.getElementById('btn-prev');
       const btnNext = document.getElementById('btn-next');
+      const figSelectEl = document.getElementById('figure-select');
       const toastEl = document.getElementById('toast');
 
       function showToast(msg) {
@@ -1063,6 +1119,25 @@
       function currentFigure() {
         return DATA.figures[state.figureIndex];
       }
+
+      function getSavedNote(fig) {
+        const local = localStorage.getItem(STORAGE_PREFIX + fig.id);
+        if (local !== null && local.trim() !== '') return local;
+        return fig.archivedNote || '';
+      }
+
+      function populateFigureSelect() {
+        figSelectEl.innerHTML = DATA.figures.map((f, idx) =>
+          `<option value="${idx}" ${idx === state.figureIndex ? 'selected' : ''}>${f.serial} · ${f.name}</option>`
+        ).join('');
+      }
+
+      figSelectEl.addEventListener('change', () => {
+        state.figureIndex = Number(figSelectEl.value);
+        state.panelIndex = 0;
+        renderExhibit();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
 
       function stopAudio() {
         audioEl.pause();
@@ -1134,8 +1209,24 @@
             <div class="sync-list">${items}</div>
             <div class="callout-box">${panel.takeaway}</div>
           `;
+        } else if (panel.type === 'mechanism_grid') {
+          const items = panel.factors.map((f) => `
+            <div class="mech-card">
+              <div class="mech-icon">${f.icon}</div>
+              <div>
+                <div class="mech-title">${f.title}</div>
+                <div class="mech-body">${f.body}</div>
+              </div>
+            </div>
+          `).join('');
+          bodyHTML = `
+            <p class="lead-text">${panel.lead}</p>
+            <div class="mech-grid">${items}</div>
+            <div class="callout-box">${panel.takeaway}</div>
+          `;
         } else if (panel.type === 'artifact_decode') {
-          const activeH = panel.hotspots.find((h) => h.id === state.activeHotspot) || panel.hotspots[0];
+          const activeId = state.activeHotspotByFig[fig.id] || panel.hotspots[0].id;
+          const activeH = panel.hotspots.find((h) => h.id === activeId) || panel.hotspots[0];
           const tabs = panel.hotspots.map((h) => `
             <button class="hotspot-btn ${h.id === activeH.id ? 'active' : ''}" data-hotspot="${h.id}">
               ${h.label}
@@ -1150,7 +1241,7 @@
             <p class="lead-text">${panel.lead}</p>
             <div class="hotspot-tabs">${tabs}</div>
             <div class="hotspot-detail" data-hotspot-panel>
-              <div class="hotspot-meta">泥板区域 · ${activeH.badge}</div>
+              <div class="hotspot-meta">文物区域 · ${activeH.badge}</div>
               <div class="hotspot-title">${activeH.title}</div>
               <div class="hotspot-body">${activeH.body}</div>
             </div>
@@ -1160,7 +1251,7 @@
             <div class="debate-card">
               <div class="debate-top">
                 <span class="debate-stance">${p.stance}</span>
-                <span class="debate-pct">学界支持度参考 ~${p.weight}%</span>
+                <span class="debate-pct">学界共识参考 ~${p.weight}%</span>
               </div>
               <div class="bar-track">
                 <div class="bar-fill ${p.color}" style="width: ${p.weight}%"></div>
@@ -1196,7 +1287,7 @@
             <div data-outcome-slot>${outcomeHTML}</div>
           `;
         } else if (panel.type === 'insight_note') {
-          const savedNote = localStorage.getItem(STORAGE_PREFIX + fig.id) || '';
+          const savedNote = getSavedNote(fig);
           const insHTML = panel.insights.map((ins) => `
             <div class="insight-item">
               <div class="insight-num">${ins.num}</div>
@@ -1215,15 +1306,15 @@
             <div class="insight-stack">${insHTML}</div>
             <div class="note-box">
               <h4>你的史官批注（${fig.serial} · ${fig.name}）</h4>
-              <p>写下一句你的领悟、反驳或联想；点下方按钮即可一键复制，发给我开启下一位人物。</p>
-              <textarea class="note-input" data-note-input="${fig.id}" placeholder="例如：没想到文字最初是为了防贪墨对账……下一位我想看纳尔迈 / 印和阗">${savedNote}</textarea>
+              <p>${fig.archivedNote ? `已于 ${fig.archivedDate || ''} 永久归档入馆，你仍可随时补充修改。` : '写下一句你的领悟、反驳或联想；点下方按钮即可一键复制，发给我开启下一位人物。'}</p>
+              <textarea class="note-input" data-note-input="${fig.id}" placeholder="写下你对这位人物的思考、质疑或对下一位的想法……">${savedNote}</textarea>
               <div class="note-actions">
                 <button class="btn-secondary" data-save-note="${fig.id}">保存批注</button>
                 <button class="btn-primary" data-copy-report="${fig.id}">复制打卡 · 授意下一位</button>
               </div>
             </div>
             <div class="next-candidates">
-              <div class="next-candidates-title">编年顺位预告（等待你的授意）</div>
+              <div class="next-candidates-title">编年顺位预告</div>
               <div style="font-size:13px;color:var(--ink-secondary);margin-bottom:6px;">${panel.nextPreview.question}</div>
               ${cands}
             </div>
@@ -1253,14 +1344,14 @@
 
         stageEl.querySelectorAll('.hotspot-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            state.activeHotspot = btn.dataset.hotspot;
+            state.activeHotspotByFig[fig.id] = btn.dataset.hotspot;
             const panelObj = fig.panels.find((p) => p.type === 'artifact_decode');
-            const activeH = panelObj.hotspots.find((h) => h.id === state.activeHotspot);
+            const activeH = panelObj.hotspots.find((h) => h.id === btn.dataset.hotspot);
             const card = btn.closest('.panel-card');
             card.querySelectorAll('.hotspot-btn').forEach((b) => b.classList.toggle('active', b === btn));
             const box = card.querySelector('[data-hotspot-panel]');
             box.innerHTML = `
-              <div class="hotspot-meta">泥板区域 · ${activeH.badge}</div>
+              <div class="hotspot-meta">文物区域 · ${activeH.badge}</div>
               <div class="hotspot-title">${activeH.title}</div>
               <div class="hotspot-body">${activeH.body}</div>
             `;
@@ -1318,8 +1409,8 @@
 
       function renderExhibit() {
         stopAudio();
+        populateFigureSelect();
         const fig = currentFigure();
-        document.getElementById('exhibit-serial').textContent = `${fig.serial} · ${fig.name}`;
         document.getElementById('exhibit-era').textContent = `${fig.eraLabel} · ${fig.evidenceBadge}`;
 
         if (state.mode === 'card') {
@@ -1390,12 +1481,13 @@
         const list = document.getElementById('notes-list');
         const entries = DATA.figures.map((f) => ({
           fig: f,
-          note: localStorage.getItem(STORAGE_PREFIX + f.id) || '',
+          note: getSavedNote(f),
+          isArchived: Boolean(f.archivedNote),
           choice: localStorage.getItem(CHOICE_PREFIX + f.id) || ''
         })).filter((e) => e.note || e.choice);
 
         if (!entries.length) {
-          list.innerHTML = `<div class="empty-state">还没有写下史官批注。<br/>看完「${currentFigure().name}」最后一屏，把你的第一条感悟留在这里吧。</div>`;
+          list.innerHTML = `<div class="empty-state">还没有写下史官批注。<br/>看完「${currentFigure().name}」最后一屏，把你的感悟留在这里吧。</div>`;
           return;
         }
 
@@ -1405,7 +1497,8 @@
               <span class="tl-era">${e.fig.serial} · ${e.fig.name}</span>
               <span class="tl-status open">${e.fig.eraLabel}</span>
             </div>
-            ${e.choice ? `<div style="font-size:12.5px;color:var(--lapis);margin:6px 0;">历史博弈选择：选项 ${e.choice}</div>` : ''}
+            ${e.isArchived ? `<div class="archived-pill">已永久归档 · ${e.fig.archivedDate || ''}</div>` : ''}
+            ${e.choice ? `<div style="font-size:12.5px;color:var(--lapis);margin:4px 0 6px;">历史博弈选择：选项 ${e.choice}</div>` : ''}
             <div style="font-size:14.5px;color:var(--ink);white-space:pre-wrap;">${e.note || '（仅记录了博弈选择）'}</div>
           </div>
         `).join('');
@@ -1424,12 +1517,10 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      // Nav tab events
       document.querySelectorAll('.nav-tab').forEach((tab) => {
         tab.addEventListener('click', () => switchView(tab.dataset.view));
       });
 
-      // Reading mode switch
       document.querySelectorAll('.mode-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.mode = btn.dataset.mode;
@@ -1438,7 +1529,6 @@
         });
       });
 
-      // Prev / Next buttons
       btnPrev.addEventListener('click', () => {
         if (state.panelIndex > 0) {
           state.panelIndex--;
@@ -1458,7 +1548,6 @@
         }
       });
 
-      // Touch swipe support in Card Mode
       let touchStartX = 0, touchStartY = 0;
       stageEl.addEventListener('touchstart', (e) => {
         if (state.mode !== 'card') return;
@@ -1484,10 +1573,9 @@
         }
       }, { passive: true });
 
-      // Keyboard navigation
       document.addEventListener('keydown', (e) => {
         if (state.view !== 'exhibit' || state.mode !== 'card') return;
-        if (document.activeElement && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName)) return;
+        if (document.activeElement && ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
         const fig = currentFigure();
         if (e.key === 'ArrowRight' && state.panelIndex < fig.panels.length - 1) {
           state.panelIndex++;
@@ -1498,7 +1586,6 @@
         }
       });
 
-      // Register PWA Service Worker
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
