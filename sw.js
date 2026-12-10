@@ -1,4 +1,4 @@
-const CACHE_NAME = 'darenwu-v1-003';
+const CACHE_NAME = 'darenwu-v1-004';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,9 @@ const ASSETS = [
   './assets/002-narmer/portrait.jpg',
   './assets/002-narmer/palette.jpg',
   './assets/003-imhotep/portrait.jpg',
-  './assets/003-imhotep/pyramid.jpg'
+  './assets/003-imhotep/pyramid.jpg',
+  './assets/004-khufu/portrait.jpg',
+  './assets/004-khufu/papyrus_log.jpg'
 ];
 
 self.addEventListener('install', (event) => {
