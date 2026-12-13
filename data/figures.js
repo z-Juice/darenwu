@@ -2256,8 +2256,56 @@ window.DARENWU_DATA = {
       "serial": "后续编年",
       "era": "约前 1750 年",
       "name": "汉谟拉比 (Hammurabi)",
-      "region": "古巴比伦",
-      "tag": "成文法典与中央集权治理的经典样本",
+      "region": "两河 · 古巴比伦",
+      "tag": "成文法典与纵横外交，以及法治为何从赔款转向「以眼还眼」",
+      "status": "locked"
+    },
+    {
+      "serial": "后续编年",
+      "era": "约前 1479 年",
+      "name": "哈特谢普苏特 (Hatshepsut)",
+      "region": "古埃及 · 第十八王朝",
+      "tag": "史上首位详实实证女法老，贸易兴国与死后遭全境凿名抹杀",
+      "status": "locked"
+    },
+    {
+      "serial": "后续编年",
+      "era": "约前 1457 年",
+      "name": "图特摩斯三世 (Thutmose III)",
+      "region": "古埃及 · 第十八王朝",
+      "tag": "人类首场详尽战史（美吉多战役），古代战略奇袭与后勤范本",
+      "status": "locked"
+    },
+    {
+      "serial": "后续编年",
+      "era": "约前 1353 年",
+      "name": "埃赫那吞 (Akhenaten)",
+      "region": "古埃及 · 第十八王朝",
+      "tag": "史上首次自上而下「一神教革命」，激进理想主义改革的边界",
+      "status": "locked"
+    },
+    {
+      "serial": "后续编年",
+      "era": "约前 1344 年",
+      "name": "苏庇路里乌玛一世 (Suppiluliuma I)",
+      "region": "安纳托利亚 · 赫梯帝国",
+      "tag": "将安纳托利亚小邦打成超级大国，与古埃及分庭抗礼的枭雄",
+      "status": "locked"
+    },
+    {
+      "serial": "后续编年",
+      "era": "约前 1279 年",
+      "name": "拉美西斯二世 (Ramesses II)",
+      "region": "古埃及 · 第十九王朝",
+      "tag": "古代超级公关大师，签下人类现存最早国际和平条约《埃赫和约》",
+      "status": "locked"
+    },
+    {
+      "serial": "后续编年",
+      "era": "约前 1250 年",
+      "name": "商王武丁 (Wu Ding)",
+      "region": "中国 · 商朝",
+      "tag": "殷墟甲骨文核心主人，中国首位有大量同时代一手文字可考的君主",
       "status": "locked"
     },
     {
@@ -2265,7 +2313,15 @@ window.DARENWU_DATA = {
       "era": "约前 1200 年",
       "name": "妇好 (Fu Hao)",
       "region": "中国 · 商朝",
-      "tag": "中国信史最早可考古实证的传奇女统帅与大祭司",
+      "tag": "中国信史最早获考古与甲骨文双重铁证的传奇女统帅与大祭司",
+      "status": "locked"
+    },
+    {
+      "serial": "后续编年",
+      "era": "约前 1042 年",
+      "name": "周公旦 (Duke of Zhou)",
+      "region": "中国 · 西周初年",
+      "tag": "制礼作乐与「天命靡常、敬天保民」，奠定中华三千年政治伦理底座",
       "status": "locked"
     }
   ]
