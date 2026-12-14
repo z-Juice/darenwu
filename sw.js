@@ -1,4 +1,4 @@
-const CACHE_NAME = 'darenwu-v1-009b';
+const CACHE_NAME = 'darenwu-v1-009c';
 const ASSETS = [
   './',
   './index.html',

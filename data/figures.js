@@ -2318,6 +2318,30 @@ window.DARENWU_DATA = {
     },
     {
       "serial": "后续编年",
+      "era": "约前 1100 年",
+      "name": "周文王 · 姬昌 (King Wen of Zhou)",
+      "region": "中国 · 商末周初",
+      "tag": "绝境隐忍、剪商布局的顶级战略博弈者，以软实力瓦解强权",
+      "status": "locked"
+    },
+    {
+      "serial": "后续编年",
+      "era": "约前 1075 年",
+      "name": "殷纣王 · 帝辛 (King Zhou of Shang)",
+      "region": "中国 · 商朝末代",
+      "tag": "晚商甲骨文实证的复杂雄主：战略透支的警示与「层累造史」标本",
+      "status": "locked"
+    },
+    {
+      "serial": "后续编年",
+      "era": "约前 1046 年",
+      "name": "姜太公 · 吕尚 (Jiang Ziya)",
+      "region": "中国 · 西周初年 / 齐国",
+      "tag": "剥离封神滤镜的务实治国鼻祖：因其俗、简其礼、通商工鱼盐之利",
+      "status": "locked"
+    },
+    {
+      "serial": "后续编年",
       "era": "约前 1042 年",
       "name": "周公旦 (Duke of Zhou)",
       "region": "中国 · 西周初年",
