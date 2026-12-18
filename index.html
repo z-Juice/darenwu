@@ -1019,6 +1019,136 @@
       transform: translateX(-50%) translateY(0);
     }
 
+
+    /* Timeline Arc Panel (命运转折轴) */
+    .arc-list {
+      position: relative;
+      padding-left: 20px;
+      margin: 12px 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .arc-list::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--bronze), var(--border-strong));
+      border-radius: 2px;
+    }
+    .arc-node {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    .arc-node.highlight {
+      border-color: var(--bronze);
+      background: linear-gradient(180deg, rgba(154, 107, 50, 0.07), var(--surface));
+    }
+    .arc-node::before {
+      content: '';
+      position: absolute;
+      left: -19px;
+      top: 16px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--bronze);
+    }
+    .arc-node.highlight::before {
+      background: var(--bronze);
+      box-shadow: 0 0 0 3px var(--bronze-soft);
+    }
+    .arc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .arc-year {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--bronze);
+      letter-spacing: 0.02em;
+    }
+    .arc-phase {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--bronze-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .arc-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+    }
+    .arc-body {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    /* Primary Quote Panel (一手原文直读) */
+    .quote-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 12px 0 14px;
+    }
+    .quote-slab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--bronze);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+    .quote-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .quote-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--bronze);
+    }
+    .quote-source {
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: rgba(0, 0, 0, 0.035);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .quote-text {
+      font-family: Georgia, "Noto Serif SC", "Songti SC", serif;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--ink-primary);
+      margin: 0 0 9px;
+      padding: 8px 10px;
+      background: rgba(154, 107, 50, 0.05);
+      border-radius: 8px;
+    }
+    .quote-comment {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1286,6 +1416,38 @@
             <div class="option-list">${opts}</div>
             <div data-outcome-slot>${outcomeHTML}</div>
           `;
+        } else if (panel.type === 'timeline_arc') {
+          const nodesHTML = panel.nodes.map((n) => `
+            <div class="arc-node ${n.highlight ? 'highlight' : ''}">
+              <div class="arc-top">
+                <span class="arc-year">${n.year}</span>
+                <span class="arc-phase">${n.phase}</span>
+              </div>
+              <div class="arc-title">${n.title}</div>
+              <div class="arc-body">${n.body}</div>
+            </div>
+          `).join('');
+          bodyHTML = `
+            <p class="lead-text">${panel.lead}</p>
+            <div class="arc-list">${nodesHTML}</div>
+            <div class="callout-box">${panel.takeaway}</div>
+          `;
+        } else if (panel.type === 'primary_quote') {
+          const quotesHTML = panel.excerpts.map((q) => `
+            <div class="quote-slab">
+              <div class="quote-head">
+                <span class="quote-label">${q.label}</span>
+                <span class="quote-source">${q.source}</span>
+              </div>
+              <blockquote class="quote-text">${q.quote}</blockquote>
+              <div class="quote-comment"><strong>史官拆解：</strong>${q.commentary}</div>
+            </div>
+          `).join('');
+          bodyHTML = `
+            <p class="lead-text">${panel.lead}</p>
+            <div class="quote-stack">${quotesHTML}</div>
+            <div class="callout-box">${panel.takeaway}</div>
+          `;
         } else if (panel.type === 'insight_note') {
           const savedNote = getSavedNote(fig);
           const insHTML = panel.insights.map((ins) => `
@@ -1345,7 +1507,7 @@
         stageEl.querySelectorAll('.hotspot-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.activeHotspotByFig[fig.id] = btn.dataset.hotspot;
-            const panelObj = fig.panels.find((p) => p.type === 'artifact_decode');
+            const cardEl = btn.closest('.panel-card'); const panelObj = fig.panels.find((p) => p.id === (cardEl && cardEl.dataset.panelId)) || fig.panels.find((p) => p.type === 'artifact_decode');
             const activeH = panelObj.hotspots.find((h) => h.id === btn.dataset.hotspot);
             const card = btn.closest('.panel-card');
             card.querySelectorAll('.hotspot-btn').forEach((b) => b.classList.toggle('active', b === btn));
